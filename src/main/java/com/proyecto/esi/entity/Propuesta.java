@@ -49,7 +49,7 @@ public class Propuesta {
     @Column(name = "estado_propuesta", nullable = false, length = 45)
     private EstadoPropuesta estado = EstadoPropuesta.PENDIENTE;
 
-    @Column(name = "motivoRechazo_propuesta", length = 200)
+    @Column(name = "motivo_rechazo_propuesta", length = 200)
     private String motivoRechazo;
 
     public Propuesta() {
