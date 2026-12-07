@@ -1,0 +1,29 @@
+package com.proyecto.esi.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.proyecto.esi.entity.Material;
+
+public interface MaterialRepository extends JpaRepository<Material, Integer> {
+
+    @Override
+    @EntityGraph(attributePaths = "categoria")
+    List<Material> findAll();
+
+    @EntityGraph(attributePaths = "categoria")
+    List<Material> findByCategoriaId(Integer categoriaId);
+
+    @EntityGraph(attributePaths = "categoria")
+    List<Material> findByProcedenciaIsNullOrProcedencia(String procedencia);
+
+    @Query("SELECT m FROM Material m LEFT JOIN FETCH m.categoria LEFT JOIN FETCH m.propuestas WHERE m.id = :id")
+    Optional<Material> findByIdWithPropuestas(@Param("id") Integer id);
+
+    boolean existsByTitulo(String titulo);
+}
