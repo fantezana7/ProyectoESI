@@ -2,6 +2,9 @@ package com.proyecto.esi.controller;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -35,16 +38,14 @@ public class PropuestaController {
     }
 
     @GetMapping
-    public ResponseEntity<List<PropuestaResponse>> listar(
-            @RequestParam(required = false) EstadoPropuesta estado) {
-        List<Propuesta> propuestas = (estado != null)
-                ? propuestaService.listarPorEstado(estado)
-                : propuestaService.listarTodas();
+    public ResponseEntity<Page<PropuestaResponse>> listar(
+            @RequestParam(required = false) EstadoPropuesta estado,
+            @PageableDefault(size = 10, sort = "id") Pageable pageable) {
+        Page<Propuesta> propuestas = (estado != null)
+                ? propuestaService.listarPorEstado(estado, pageable)
+                : propuestaService.listarTodas(pageable);
 
-        List<PropuestaResponse> response = propuestas.stream()
-                .map(PropuestaResponse::fromEntity)
-                .toList();
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(propuestas.map(PropuestaResponse::fromEntity));
     }
 
     @GetMapping("/aceptadas")

@@ -2,6 +2,8 @@ package com.proyecto.esi.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,13 +26,13 @@ public class PropuestaService {
     }
 
     @Transactional(readOnly = true)
-    public List<Propuesta> listarTodas() {
-        return propuestaRepository.findAll();
+    public Page<Propuesta> listarTodas(Pageable pageable) {
+        return propuestaRepository.findAll(pageable);
     }
 
     @Transactional(readOnly = true)
-    public List<Propuesta> listarPorEstado(EstadoPropuesta estado) {
-        return propuestaRepository.findByEstado(estado);
+    public Page<Propuesta> listarPorEstado(EstadoPropuesta estado, Pageable pageable) {
+        return propuestaRepository.findByEstado(estado, pageable);
     }
 
     @Transactional(readOnly = true)
