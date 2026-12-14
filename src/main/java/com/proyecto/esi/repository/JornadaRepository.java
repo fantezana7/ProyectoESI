@@ -16,6 +16,6 @@ public interface JornadaRepository extends JpaRepository<Jornada, Integer> {
 
     Page<Jornada> findByCategoriaId(Integer categoriaId, Pageable pageable);
 
-    @Query("SELECT j FROM Jornada j LEFT JOIN FETCH j.materiales WHERE j.id = :id")
+    @Query("SELECT j FROM Jornada j LEFT JOIN FETCH j.categoria LEFT JOIN FETCH j.materiales m LEFT JOIN FETCH m.categoria WHERE j.id = :id")
     Optional<Jornada> findByIdWithMateriales(@Param("id") Integer id);
 }
