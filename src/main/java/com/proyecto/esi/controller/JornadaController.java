@@ -1,7 +1,8 @@
 package com.proyecto.esi.controller;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -33,16 +34,14 @@ public class JornadaController {
     }
 
     @GetMapping
-    public ResponseEntity<List<JornadaResponse>> listar(
-            @RequestParam(required = false) Integer categoriaId) {
-        List<Jornada> jornadas = (categoriaId != null)
-                ? jornadaService.listarPorCategoria(categoriaId)
-                : jornadaService.listarTodas();
+    public ResponseEntity<Page<JornadaResponse>> listar(
+            @RequestParam(required = false) Integer categoriaId,
+            @PageableDefault(size = 10, sort = "id") Pageable pageable) {
+        Page<Jornada> jornadas = (categoriaId != null)
+                ? jornadaService.listarPorCategoria(categoriaId, pageable)
+                : jornadaService.listarTodas(pageable);
 
-        List<JornadaResponse> response = jornadas.stream()
-                .map(JornadaResponse::fromEntity)
-                .toList();
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(jornadas.map(JornadaResponse::fromEntity));
     }
 
     @GetMapping("/{id}")

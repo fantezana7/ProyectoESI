@@ -15,6 +15,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -49,23 +51,24 @@ class JornadaControllerTest {
     @Test
     void listar_sinFiltro_debeRetornar200() throws Exception {
         Jornada j = crearJornadaEjemplo(1, "Jornada ESI 2026");
-        when(jornadaService.listarTodas()).thenReturn(List.of(j));
+        when(jornadaService.listarTodas(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(j)));
 
         mockMvc.perform(get("/api/jornadas"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].titulo").value("Jornada ESI 2026"));
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].titulo").value("Jornada ESI 2026"));
     }
 
     @Test
     void listar_porCategoria_debeRetornar200() throws Exception {
         Jornada j = crearJornadaEjemplo(2, "Jornada Salud");
-        when(jornadaService.listarPorCategoria(1)).thenReturn(List.of(j));
+        when(jornadaService.listarPorCategoria(eq(1), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(j)));
 
         mockMvc.perform(get("/api/jornadas").param("categoriaId", "1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(2))
-                .andExpect(jsonPath("$[0].titulo").value("Jornada Salud"));
+                .andExpect(jsonPath("$.content[0].id").value(2))
+                .andExpect(jsonPath("$.content[0].titulo").value("Jornada Salud"));
     }
 
     @Test

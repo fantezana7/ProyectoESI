@@ -1,7 +1,7 @@
 package com.proyecto.esi.service;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,14 +29,14 @@ public class JornadaService {
     }
 
     @Transactional(readOnly = true)
-    public List<Jornada> listarTodas() {
-        return jornadaRepository.findAll();
+    public Page<Jornada> listarTodas(Pageable pageable) {
+        return jornadaRepository.findAll(pageable);
     }
 
     @Transactional(readOnly = true)
-    public List<Jornada> listarPorCategoria(Integer categoriaId) {
+    public Page<Jornada> listarPorCategoria(Integer categoriaId, Pageable pageable) {
         categoriaService.buscarPorId(categoriaId);
-        return jornadaRepository.findByCategoriaId(categoriaId);
+        return jornadaRepository.findByCategoriaId(categoriaId, pageable);
     }
 
     @Transactional(readOnly = true)
