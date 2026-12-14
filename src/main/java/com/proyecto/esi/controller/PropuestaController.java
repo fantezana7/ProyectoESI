@@ -2,6 +2,7 @@ package com.proyecto.esi.controller;
 
 import java.util.List;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -40,7 +41,7 @@ public class PropuestaController {
     @GetMapping
     public ResponseEntity<Page<PropuestaResponse>> listar(
             @RequestParam(required = false) EstadoPropuesta estado,
-            @PageableDefault(size = 10, sort = "id") Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 10, sort = "id") Pageable pageable) {
         Page<Propuesta> propuestas = (estado != null)
                 ? propuestaService.listarPorEstado(estado, pageable)
                 : propuestaService.listarTodas(pageable);

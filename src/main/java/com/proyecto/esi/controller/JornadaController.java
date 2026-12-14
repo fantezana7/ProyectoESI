@@ -1,5 +1,6 @@
 package com.proyecto.esi.controller;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -36,7 +37,7 @@ public class JornadaController {
     @GetMapping
     public ResponseEntity<Page<JornadaResponse>> listar(
             @RequestParam(required = false) Integer categoriaId,
-            @PageableDefault(size = 10, sort = "id") Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 10, sort = "id") Pageable pageable) {
         Page<Jornada> jornadas = (categoriaId != null)
                 ? jornadaService.listarPorCategoria(categoriaId, pageable)
                 : jornadaService.listarTodas(pageable);
