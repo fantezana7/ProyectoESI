@@ -15,6 +15,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -50,23 +52,24 @@ class MaterialControllerTest {
     @Test
     void listar_sinFiltro_debeRetornar200() throws Exception {
         Material m = crearMaterialEjemplo(1, "Guía ESI");
-        when(materialService.listarTodos()).thenReturn(List.of(m));
+        when(materialService.listarTodos(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(m)));
 
         mockMvc.perform(get("/api/materiales"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].titulo").value("Guía ESI"));
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].titulo").value("Guía ESI"));
     }
 
     @Test
     void listar_porCategoria_debeRetornar200() throws Exception {
         Material m = crearMaterialEjemplo(2, "Taller");
-        when(materialService.listarPorCategoria(1)).thenReturn(List.of(m));
+        when(materialService.listarPorCategoria(eq(1), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(m)));
 
         mockMvc.perform(get("/api/materiales").param("categoriaId", "1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(2))
-                .andExpect(jsonPath("$[0].titulo").value("Taller"));
+                .andExpect(jsonPath("$.content[0].id").value(2))
+                .andExpect(jsonPath("$.content[0].titulo").value("Taller"));
     }
 
     @Test

@@ -2,6 +2,8 @@ package com.proyecto.esi.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,8 +35,8 @@ public class MaterialService {
     }
 
     @Transactional(readOnly = true)
-    public List<Material> listarTodos() {
-        return materialRepository.findAll();
+    public Page<Material> listarTodos(Pageable pageable) {
+        return materialRepository.findAll(pageable);
     }
 
     @Transactional(readOnly = true)
@@ -43,9 +45,9 @@ public class MaterialService {
     }
 
     @Transactional(readOnly = true)
-    public List<Material> listarPorCategoria(Integer categoriaId) {
+    public Page<Material> listarPorCategoria(Integer categoriaId, Pageable pageable) {
         categoriaService.buscarPorId(categoriaId);
-        return materialRepository.findByCategoriaId(categoriaId);
+        return materialRepository.findByCategoriaId(categoriaId, pageable);
     }
 
     @Transactional(readOnly = true)
