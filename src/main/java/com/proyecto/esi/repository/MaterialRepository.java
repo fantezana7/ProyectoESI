@@ -22,7 +22,7 @@ public interface MaterialRepository extends JpaRepository<Material, Integer> {
     Page<Material> findByCategoriaId(Integer categoriaId, Pageable pageable);
 
     @EntityGraph(attributePaths = "categoria")
-    List<Material> findByProcedenciaIsNullOrProcedencia(String procedencia);
+    List<Material> findDistinctByPropuestasIsNotEmpty();
 
     @Query("SELECT m FROM Material m LEFT JOIN FETCH m.categoria LEFT JOIN FETCH m.propuestas WHERE m.id = :id")
     Optional<Material> findByIdWithPropuestas(@Param("id") Integer id);

@@ -41,7 +41,7 @@ public class MaterialService {
 
     @Transactional(readOnly = true)
     public List<Material> listarDePropuestas() {
-        return materialRepository.findByProcedenciaIsNullOrProcedencia(" ");
+        return materialRepository.findDistinctByPropuestasIsNotEmpty();
     }
 
     @Transactional(readOnly = true)
