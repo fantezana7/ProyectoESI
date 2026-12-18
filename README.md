@@ -26,24 +26,24 @@ src/main/java/com/proyecto/esi/
 
 ## Cómo ejecutar el proyecto
 
-### 1. Levantar todo el entorno con Docker (API + MySQL)
+### Opción A: Con Docker (recomendado)
 ```bash
 docker compose up --build
 ```
 *(Esto compila la API con el `Dockerfile` multi-stage, levanta MySQL 8 con healthcheck y ejecuta las migraciones de Flyway automáticamente).*
 
-### 2. Configurar variables de entorno (opcional)
-Por defecto usa `localhost:3306/bdesi`, usuario `root` y contraseña vacía (o `DB_PASS`). Podés tomar `.env.example` como referencia:
+### Opción B: En local (sin Docker)
+Requiere tener MySQL 8 corriendo en tu máquina. Por defecto usa `localhost:3306/bdesi`, usuario `root` y contraseña vacía (o `DB_PASS`). Podés tomar `.env.example` como referencia:
 ```bash
 export DB_URL="jdbc:mysql://localhost:3306/bdesi?useSSL=false&serverTimezone=America/Argentina/Buenos_Aires&allowPublicKeyRetrieval=true"
 export DB_USER="root"
 export DB_PASS="admin"
+mvn spring-boot:run
 ```
 
-### 3. Ejecutar la aplicación y los tests
+### Ejecutar los tests
 ```bash
 mvn test
-mvn spring-boot:run
 ```
 
 ## Documentación interactiva (Swagger UI)
@@ -61,7 +61,7 @@ Con la aplicación corriendo, acceder a:
 | **Propuestas** | `GET / POST / PUT / DELETE` | `/api/propuestas` | CRUD, filtro `?estado=` y paginación (`?page=&size=&sort=`) |
 | **Propuestas** | `PATCH` | `/api/propuestas/{id}/estado` | Aprobar o rechazar (requiere motivo) |
 | **Materiales** | `GET / POST / PUT / DELETE` | `/api/materiales` | CRUD, filtro `?categoriaId=` y paginación (`?page=&size=&sort=`) |
-| **Materiales** | `GET` | `/api/materiales/de-propuestas` | Listar materiales con propuestas asignadas |
+| **Materiales** | `GET` | `/api/materiales/de-propuestas` | Listar materiales originados desde propuestas |
 | **Materiales** | `POST` | `/api/materiales/{id}/propuestas/{propId}` | Asignar propuesta aceptada (marca prioritario si > 3) |
 | **Jornadas** | `GET / POST / PUT / DELETE` | `/api/jornadas` | CRUD, filtro `?categoriaId=` y paginación (`?page=&size=&sort=`) |
 | **Jornadas** | `POST` | `/api/jornadas/{id}/materiales/{matId}` | Asignar material de la misma categoría |
