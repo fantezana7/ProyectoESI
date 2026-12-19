@@ -10,18 +10,21 @@ import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.proyecto.esi.entity.Categoria;
+import com.proyecto.esi.config.JwtAuthenticationFilter;
 import com.proyecto.esi.entity.EstadoPropuesta;
 import com.proyecto.esi.entity.Propuesta;
 import com.proyecto.esi.exception.BusinessRuleException;
 import com.proyecto.esi.service.PropuestaService;
 
 @WebMvcTest(PropuestaController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class PropuestaControllerTest {
 
     @Autowired
@@ -29,6 +32,9 @@ class PropuestaControllerTest {
 
     @MockitoBean
     private PropuestaService propuestaService;
+
+    @MockitoBean
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Test
     void cambiarEstado_aRechazadaSinMotivo_debeRetornar409() throws Exception {
