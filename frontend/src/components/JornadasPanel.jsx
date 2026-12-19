@@ -18,6 +18,11 @@ export default function JornadasPanel({ user }) {
     categoriaId: ''
   })
 
+  const [detalleId, setDetalleId] = useState(null)
+  const [detalle, setDetalle] = useState(null)
+  const [materialesDisponibles, setMaterialesDisponibles] = useState([])
+  const [materialSeleccionado, setMaterialSeleccionado] = useState('')
+
   const esAdmin = user?.rol === 'ADMIN'
 
   useEffect(() => {
@@ -77,11 +82,52 @@ export default function JornadasPanel({ user }) {
     }
   }
 
+  async function handleToggleDetalle(jornada) {
+    if (detalleId === jornada.id) {
+      setDetalleId(null)
+      setDetalle(null)
+      return
+    }
+    setError('')
+    try {
+      const data = await apiRequest(`/api/jornadas/${jornada.id}`)
+      setDetalleId(jornada.id)
+      setDetalle(data)
+
+      if (esAdmin) {
+        const mats = await apiRequest(`/api/materiales?categoriaId=${jornada.categoriaId}&size=50`)
+        const lista = mats.content || []
+        setMaterialesDisponibles(lista)
+        setMaterialSeleccionado(lista.length > 0 ? String(lista[0].id) : '')
+      }
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  async function handleAsignarMaterial(jornadaId) {
+    if (!materialSeleccionado) return
+    setError('')
+    try {
+      const actualizado = await apiRequest(
+        `/api/jornadas/${jornadaId}/materiales/${materialSeleccionado}`,
+        { method: 'POST' }
+      )
+      setDetalle(actualizado)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   async function handleEliminar(id) {
     if (!confirm('¿Eliminar esta jornada?')) return
     setError('')
     try {
       await apiRequest(`/api/jornadas/${id}`, { method: 'DELETE' })
+      if (detalleId === id) {
+        setDetalleId(null)
+        setDetalle(null)
+      }
       cargarJornadas()
     } catch (err) {
       setError(err.message)
@@ -196,14 +242,64 @@ export default function JornadasPanel({ user }) {
                 )}
               </div>
 
-              {esAdmin && (
-                <div className="flex justify-end pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                <button
+                  onClick={() => handleToggleDetalle(j)}
+                  className="text-xs font-medium text-slate-600 hover:text-slate-900"
+                >
+                  {detalleId === j.id ? 'Ocultar detalle' : 'Ver detalle'}
+                </button>
+                {esAdmin && (
                   <button
                     onClick={() => handleEliminar(j.id)}
                     className="text-xs text-red-600 hover:text-red-800 font-medium"
                   >
                     Eliminar
                   </button>
+                )}
+              </div>
+
+              {detalleId === j.id && detalle && (
+                <div className="mt-2 pt-3 border-t border-slate-100 space-y-2 text-xs">
+                  <p className="font-semibold text-slate-700">
+                    Materiales asociados ({detalle.materiales?.length || 0})
+                  </p>
+                  {detalle.materiales?.length > 0 ? (
+                    <ul className="list-disc list-inside text-slate-600 space-y-1">
+                      {detalle.materiales.map((m) => (
+                        <li key={m.id}>{m.titulo}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-slate-400">Sin materiales asociados.</p>
+                  )}
+
+                  {esAdmin && (
+                    <div className="flex gap-2 pt-2">
+                      <select
+                        value={materialSeleccionado}
+                        onChange={(e) => setMaterialSeleccionado(e.target.value)}
+                        className="flex-1 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs"
+                      >
+                        {materialesDisponibles.length === 0 ? (
+                          <option value="">Sin materiales en esta categoría</option>
+                        ) : (
+                          materialesDisponibles.map((m) => (
+                            <option key={m.id} value={m.id}>
+                              {m.titulo}
+                            </option>
+                          ))
+                        )}
+                      </select>
+                      <button
+                        disabled={!materialSeleccionado}
+                        onClick={() => handleAsignarMaterial(j.id)}
+                        className="px-2.5 py-1.5 bg-slate-900 text-white rounded-lg disabled:opacity-40"
+                      >
+                        Asignar
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
