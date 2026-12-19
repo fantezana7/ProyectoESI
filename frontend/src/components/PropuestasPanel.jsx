@@ -16,6 +16,7 @@ export default function PropuestasPanel({ user }) {
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(true)
   const [mostrarForm, setMostrarForm] = useState(false)
+  const [editandoId, setEditandoId] = useState(null)
 
   const [form, setForm] = useState({
     titulo: '',
@@ -62,26 +63,56 @@ export default function PropuestasPanel({ user }) {
     }
   }
 
-  async function handleCrear(e) {
+  function resetForm() {
+    setMostrarForm(false)
+    setEditandoId(null)
+    setForm({
+      titulo: '',
+      origen: '',
+      categoriaId: categorias.length > 0 ? String(categorias[0].id) : '',
+      autor: '',
+      fecha: new Date().toISOString().slice(0, 10),
+      descripcion: '',
+      motivacion: ''
+    })
+  }
+
+  function handleEditar(p) {
+    setError('')
+    setEditandoId(p.id)
+    setForm({
+      titulo: p.titulo || '',
+      origen: p.origen || '',
+      categoriaId: String(p.categoriaId),
+      autor: p.autor || '',
+      fecha: p.fecha || new Date().toISOString().slice(0, 10),
+      descripcion: p.descripcion || '',
+      motivacion: p.motivacion || ''
+    })
+    setMostrarForm(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  async function handleGuardar(e) {
     e.preventDefault()
     setError('')
     try {
-      await apiRequest('/api/propuestas', {
-        method: 'POST',
-        body: JSON.stringify({
-          ...form,
-          categoriaId: Number(form.categoriaId)
+      const payload = {
+        ...form,
+        categoriaId: Number(form.categoriaId)
+      }
+      if (editandoId) {
+        await apiRequest(`/api/propuestas/${editandoId}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload)
         })
-      })
-      setMostrarForm(false)
-      setForm((prev) => ({
-        ...prev,
-        titulo: '',
-        origen: '',
-        autor: '',
-        descripcion: '',
-        motivacion: ''
-      }))
+      } else {
+        await apiRequest('/api/propuestas', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        })
+      }
+      resetForm()
       cargarPropuestas()
     } catch (err) {
       setError(err.message)
@@ -136,7 +167,7 @@ export default function PropuestasPanel({ user }) {
           </select>
 
           <button
-            onClick={() => setMostrarForm((v) => !v)}
+            onClick={() => (mostrarForm ? resetForm() : setMostrarForm(true))}
             className="px-3.5 py-2 bg-slate-900 text-white text-sm font-medium rounded-lg hover:bg-slate-800 transition"
           >
             {mostrarForm ? 'Cancelar' : '+ Nueva propuesta'}
@@ -152,7 +183,7 @@ export default function PropuestasPanel({ user }) {
 
       {mostrarForm && (
         <form
-          onSubmit={handleCrear}
+          onSubmit={handleGuardar}
           className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid gap-3 md:grid-cols-2"
         >
           <input
@@ -214,7 +245,7 @@ export default function PropuestasPanel({ user }) {
               type="submit"
               className="px-4 py-2 bg-slate-900 text-white text-sm font-medium rounded-lg hover:bg-slate-800"
             >
-              Guardar propuesta
+              {editandoId ? 'Guardar cambios' : 'Guardar propuesta'}
             </button>
           </div>
         </form>
@@ -276,8 +307,14 @@ export default function PropuestasPanel({ user }) {
                     </button>
                   )}
                   <button
+                    onClick={() => handleEditar(p)}
+                    className="ml-auto text-xs text-slate-700 hover:text-slate-900 font-medium"
+                  >
+                    Editar
+                  </button>
+                  <button
                     onClick={() => handleEliminar(p.id)}
-                    className="ml-auto text-xs text-red-600 hover:text-red-800 font-medium"
+                    className="text-xs text-red-600 hover:text-red-800 font-medium"
                   >
                     Eliminar
                   </button>
