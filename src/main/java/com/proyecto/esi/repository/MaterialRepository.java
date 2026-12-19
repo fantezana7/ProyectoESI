@@ -24,7 +24,13 @@ public interface MaterialRepository extends JpaRepository<Material, Integer> {
     @EntityGraph(attributePaths = "categoria")
     List<Material> findDistinctByPropuestasIsNotEmpty();
 
-    @Query("SELECT m FROM Material m LEFT JOIN FETCH m.categoria LEFT JOIN FETCH m.propuestas WHERE m.id = :id")
+    @Query("""
+            SELECT m FROM Material m
+            LEFT JOIN FETCH m.categoria
+            LEFT JOIN FETCH m.propuestas p
+            LEFT JOIN FETCH p.categoria
+            WHERE m.id = :id
+            """)
     Optional<Material> findByIdWithPropuestas(@Param("id") Integer id);
 
     boolean existsByTitulo(String titulo);
