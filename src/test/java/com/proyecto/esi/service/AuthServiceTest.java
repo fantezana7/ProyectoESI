@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.proyecto.esi.dto.AuthResponse;
@@ -89,6 +90,6 @@ class AuthServiceTest {
         when(usuarioRepository.findByEmail("facu@esi.com")).thenReturn(Optional.of(usuario));
         when(passwordEncoder.matches("otra_clave", "hash_seguro")).thenReturn(false);
 
-        assertThrows(BusinessRuleException.class, () -> authService.login(request));
+        assertThrows(BadCredentialsException.class, () -> authService.login(request));
     }
 }
