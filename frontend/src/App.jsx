@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { clearAuth, getUser } from './api'
 import AuthForm from './components/AuthForm'
 import JornadasPanel from './components/JornadasPanel'
@@ -8,6 +8,15 @@ import PropuestasPanel from './components/PropuestasPanel'
 export default function App() {
   const [user, setUser] = useState(getUser())
   const [tab, setTab] = useState('propuestas')
+
+  useEffect(() => {
+    function handleUnauthorized() {
+      setUser(null)
+    }
+
+    window.addEventListener('esi:unauthorized', handleUnauthorized)
+    return () => window.removeEventListener('esi:unauthorized', handleUnauthorized)
+  }, [])
 
   function handleLogout() {
     clearAuth()
