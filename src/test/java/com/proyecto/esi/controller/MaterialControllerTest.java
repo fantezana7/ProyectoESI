@@ -14,6 +14,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.proyecto.esi.config.JwtAuthenticationFilter;
 import com.proyecto.esi.entity.Categoria;
 import com.proyecto.esi.entity.Material;
 import com.proyecto.esi.exception.BusinessRuleException;
@@ -28,6 +30,7 @@ import com.proyecto.esi.exception.ResourceNotFoundException;
 import com.proyecto.esi.service.MaterialService;
 
 @WebMvcTest(MaterialController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class MaterialControllerTest {
 
     @Autowired
@@ -35,6 +38,9 @@ class MaterialControllerTest {
 
     @MockitoBean
     private MaterialService materialService;
+
+    @MockitoBean
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
 
     private Material crearMaterialEjemplo(Integer id, String titulo) {
         Categoria cat = new Categoria("Derechos", "Desc");
