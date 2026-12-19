@@ -6,7 +6,14 @@ export function getToken() {
 
 export function getUser() {
   const raw = localStorage.getItem('esi_user')
-  return raw ? JSON.parse(raw) : null
+  if (!raw) return null
+
+  try {
+    return JSON.parse(raw)
+  } catch {
+    clearAuth()
+    return null
+  }
 }
 
 export function saveAuth(authData) {
@@ -45,7 +52,16 @@ export async function apiRequest(path, options = {}) {
   const data = await response.json().catch(() => null)
 
   if (!response.ok) {
-    const message = data?.message || `Error HTTP ${response.status}`
+    if (response.status === 401) {
+      clearAuth()
+      window.dispatchEvent(new Event('esi:unauthorized'))
+    }
+
+    const details = data?.details && typeof data.details === 'object'
+      ? Object.entries(data.details).map(([field, message]) => `${field}: ${message}`)
+      : []
+    const message = [data?.message, ...details].filter(Boolean).join(' · ')
+      || `Error HTTP ${response.status}`
     throw new Error(message)
   }
 
