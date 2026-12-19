@@ -1,5 +1,6 @@
 package com.proyecto.esi.service;
 
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,10 +50,10 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
         Usuario usuario = usuarioRepository.findByEmail(request.email())
-                .orElseThrow(() -> new BusinessRuleException("Email o contraseña inválidos"));
+                .orElseThrow(() -> new BadCredentialsException("Email o contraseña inválidos"));
 
         if (!passwordEncoder.matches(request.password(), usuario.getPassword())) {
-            throw new BusinessRuleException("Email o contraseña inválidos");
+            throw new BadCredentialsException("Email o contraseña inválidos");
         }
 
         String token = jwtService.generarToken(usuario);
