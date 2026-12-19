@@ -1,6 +1,7 @@
 package com.proyecto.esi.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,6 +12,10 @@ import com.proyecto.esi.entity.EstadoPropuesta;
 import com.proyecto.esi.entity.Propuesta;
 
 public interface PropuestaRepository extends JpaRepository<Propuesta, Integer> {
+
+    @Override
+    @EntityGraph(attributePaths = "categoria")
+    Optional<Propuesta> findById(Integer id);
 
     @Override
     @EntityGraph(attributePaths = "categoria")
