@@ -89,9 +89,10 @@ Con la aplicación corriendo, acceder a:
 | **Categorías** | `GET` | `/api/categorias` | Público | Listar categorías |
 | **Categorías** | `POST` | `/api/categorias` | `ADMIN` | Crear categoría |
 | **Propuestas** | `GET` | `/api/propuestas` | Público | Listar con filtro `?estado=` y paginación |
+| **Propuestas** | `GET` | `/api/propuestas/aceptadas?categoriaId=` | Público | Listar propuestas aceptadas de una categoría |
 | **Propuestas** | `POST` | `/api/propuestas` | `USER` / `ADMIN` | Crear propuesta |
 | **Propuestas** | `PUT / DELETE` | `/api/propuestas/{id}` | `ADMIN` | Editar o eliminar propuesta |
-| **Propuestas** | `PATCH` | `/api/propuestas/{id}/estado` | `ADMIN` | Aprobar o rechazar (requiere motivo) |
+| **Propuestas** | `PATCH` | `/api/propuestas/{id}/estado` | `ADMIN` | Aprobar o rechazar (motivo obligatorio al rechazar) |
 | **Materiales** | `GET` | `/api/materiales` | Público | Listar con filtro `?categoriaId=` y paginación |
 | **Materiales** | `GET` | `/api/materiales/de-propuestas` | Público | Listar materiales originados desde propuestas |
 | **Materiales** | `POST / PUT / DELETE` | `/api/materiales` | `ADMIN` | Crear, editar o eliminar material |
