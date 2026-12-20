@@ -2,19 +2,20 @@
 
 Aplicación full-stack para administrar categorías, propuestas educativas, materiales y jornadas de Educación Sexual Integral (ESI).
 
-* **Backend:** API REST con **Java 17**, **Spring Boot 3.4**, **Spring Security + JWT**, **Spring Data JPA**, **Flyway** y **MySQL 8**.
-* **Frontend:** **React 18**, **Vite** y **Tailwind CSS** (en `frontend/`).
+* **Demo en vivo (Frontend):** [https://proyecto-esi.vercel.app](https://proyecto-esi.vercel.app)
+* **Backend:** API REST con **Java 17**, **Spring Boot 3.4**, **Spring Security + JWT**, **Spring Data JPA**, **Flyway** y **MySQL 8** (desplegada en **Railway**).
+* **Frontend:** **React 18**, **Vite 5** y **Tailwind CSS 3** en `frontend/` (desplegado en **Vercel**).
 
 ## Stack tecnológico
 
 * **Java 17** & **Spring Boot 3.4** (Web, Security, Data JPA, Validation)
-* **JWT (`jjwt`) & BCrypt** (autenticación stateless y roles `USER` / `ADMIN`)
+* **JWT (`jjwt`) & BCrypt** (autenticación stateless y autorización por roles `USER` / `ADMIN`)
 * **MySQL 8** & **Flyway** (migraciones versionadas `V1`–`V5` en `src/main/resources/db/migration`)
 * **Springdoc OpenAPI / Swagger UI** (con botón Authorize JWT)
 * **React 18, Vite 5 & Tailwind CSS 3**
-* **JUnit 5 & Mockito** (tests unitarios de servicios y `@WebMvcTest` de controladores — **38 tests**)
+* **JUnit 5 & Mockito** (tests unitarios de servicios, `@WebMvcTest` y tests de seguridad — **43 tests**)
 * **Docker & Docker Compose** (API + MySQL 8 containerizados)
-* **GitHub Actions** (CI automático con `mvn test` en cada push/PR)
+* **GitHub Actions** (CI automático: `mvn test` + build del frontend en cada push/PR)
 
 ## Arquitectura
 
@@ -24,12 +25,12 @@ src/main/java/com/proyecto/esi/
 ├── controller/   # Controladores REST (/api/...)
 ├── dto/          # Java records para Request/Response y validaciones
 ├── entity/       # Entidades JPA y enums de dominio
-├── exception/    # Excepciones de negocio y GlobalExceptionHandler
-├── repository/   # Interfaces Spring Data JPA
+├── exception/    # Excepciones de negocio, autenticación y GlobalExceptionHandler
+├── repository/   # Interfaces Spring Data JPA (con @EntityGraph / JOIN FETCH)
 └── service/      # Lógica de negocio, JWT y transacciones
 
 frontend/src/
-├── api.js        # Cliente HTTP con token JWT automático
+├── api.js        # Cliente HTTP con token JWT, manejo de 401 y detalles de validación
 ├── components/   # AuthForm, PropuestasPanel, MaterialesPanel, JornadasPanel
 └── App.jsx       # Navegación principal (Propuestas, Materiales, Jornadas)
 ```
@@ -58,7 +59,7 @@ cd frontend
 npm install
 npm run dev
 ```
-Disponible en `http://localhost:5173`. En producción se puede configurar `VITE_API_URL` apuntando al backend desplegado.
+Disponible en `http://localhost:5173`. En producción se debe definir `VITE_API_URL` al momento de compilar apuntando al backend desplegado.
 
 ### Ejecutar los tests
 ```bash
@@ -69,13 +70,13 @@ mvn test
 
 * `SPRING_PROFILES_ACTIVE`: `dev` (default) o `prod`.
 * `DB_URL`, `DB_USER`, `DB_PASS`: conexión a MySQL (obligatorias en `prod`).
-* `JWT_SECRET`, `JWT_EXPIRATION_MS`: clave de firma y duración del token JWT (`JWT_SECRET` obligatoria en `prod`).
+* `JWT_SECRET`, `JWT_EXPIRATION_MS`: clave de firma (mínimo 32 bytes) y duración del token JWT (`JWT_SECRET` obligatoria en `prod`).
 * `ADMIN_EMAIL`, `ADMIN_PASS`, `ADMIN_NOMBRE`: opcionales para crear automáticamente el usuario `ADMIN` inicial al arrancar (`AdminInitializer`).
-* `CORS_ALLOWED_ORIGINS`: orígenes permitidos para el frontend (default `http://localhost:5173`).
+* `CORS_ALLOWED_ORIGINS`: orígenes permitidos separados por coma (default `http://localhost:5173`).
 
 ## Documentación interactiva (Swagger UI)
 
-Con la aplicación corriendo, acceder a:
+Con la aplicación corriendo localmente, acceder a:
 * **Swagger UI**: `http://localhost:8080/swagger-ui.html`
 * **OpenAPI JSON**: `http://localhost:8080/v3/api-docs`
 
@@ -85,18 +86,23 @@ Con la aplicación corriendo, acceder a:
 | :--- | :--- | :--- | :--- | :--- |
 | **Health** | `GET` | `/api/health` | Público | Estado de la API |
 | **Auth** | `POST` | `/api/auth/register` | Público | Registro de usuario (`USER`) y token JWT |
-| **Auth** | `POST` | `/api/auth/login` | Público | Login y obtención de token JWT |
+| **Auth** | `POST` | `/api/auth/login` | Público | Login y obtención de token JWT (`401` si es inválido) |
 | **Categorías** | `GET` | `/api/categorias` | Público | Listar categorías |
 | **Categorías** | `POST` | `/api/categorias` | `ADMIN` | Crear categoría |
 | **Propuestas** | `GET` | `/api/propuestas` | Público | Listar con filtro `?estado=` y paginación |
-| **Propuestas** | `GET` | `/api/propuestas/aceptadas?categoriaId=` | Público | Listar propuestas aceptadas de una categoría |
+| **Propuestas** | `GET` | `/api/propuestas/aceptadas` | Público | Listar propuestas aceptadas por `?categoriaId=` |
 | **Propuestas** | `POST` | `/api/propuestas` | `USER` / `ADMIN` | Crear propuesta |
-| **Propuestas** | `PUT / DELETE` | `/api/propuestas/{id}` | `ADMIN` | Editar o eliminar propuesta |
-| **Propuestas** | `PATCH` | `/api/propuestas/{id}/estado` | `ADMIN` | Aprobar o rechazar (motivo obligatorio al rechazar) |
+| **Propuestas** | `PUT` | `/api/propuestas/{id}` | `ADMIN` | Editar propuesta |
+| **Propuestas** | `DELETE` | `/api/propuestas/{id}` | `ADMIN` | Eliminar propuesta |
+| **Propuestas** | `PATCH` | `/api/propuestas/{id}/estado` | `ADMIN` | Aprobar o rechazar (requiere motivo solo al rechazar) |
 | **Materiales** | `GET` | `/api/materiales` | Público | Listar con filtro `?categoriaId=` y paginación |
-| **Materiales** | `GET` | `/api/materiales/de-propuestas` | Público | Listar materiales originados desde propuestas |
-| **Materiales** | `POST / PUT / DELETE` | `/api/materiales` | `ADMIN` | Crear, editar o eliminar material |
+| **Materiales** | `GET` | `/api/materiales/de-propuestas` | Público | Listar materiales asociados a propuestas |
+| **Materiales** | `POST` | `/api/materiales` | `ADMIN` | Crear material |
+| **Materiales** | `PUT` | `/api/materiales/{id}` | `ADMIN` | Editar material |
+| **Materiales** | `DELETE` | `/api/materiales/{id}` | `ADMIN` | Eliminar material |
 | **Materiales** | `POST` | `/api/materiales/{id}/propuestas/{propId}` | `ADMIN` | Asignar propuesta aceptada (marca prioritario si > 3) |
 | **Jornadas** | `GET` | `/api/jornadas` | Público | Listar con filtro `?categoriaId=` y paginación |
-| **Jornadas** | `POST / PUT / DELETE` | `/api/jornadas` | `ADMIN` | Crear, editar o eliminar jornada |
+| **Jornadas** | `POST` | `/api/jornadas` | `ADMIN` | Crear jornada |
+| **Jornadas** | `PUT` | `/api/jornadas/{id}` | `ADMIN` | Editar jornada |
+| **Jornadas** | `DELETE` | `/api/jornadas/{id}` | `ADMIN` | Eliminar jornada |
 | **Jornadas** | `POST` | `/api/jornadas/{id}/materiales/{matId}` | `ADMIN` | Asignar material de la misma categoría |
